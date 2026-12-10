@@ -1,61 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# KasFlow
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+Aplikasi web pengelolaan kas organisasi berbasis **Laravel 8**. KasFlow memusatkan data anggota, tagihan iuran, pembayaran online, pengeluaran, dan laporan keuangan dalam satu sistem.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Autentikasi dan role**: Admin dan Anggota dengan pembatasan akses melalui middleware.
+- **Dashboard**: total saldo kas, pemasukan, pengeluaran, dan jumlah anggota.
+- **Manajemen anggota** (Admin): tambah, ubah, hapus data anggota.
+- **Manajemen tagihan** (Admin): buat tagihan iuran per anggota, periode, dan jatuh tempo.
+- **Pembayaran via Midtrans Snap** (Anggota): bayar tagihan secara online, status tercatat otomatis lewat webhook.
+- **Upload bukti pembayaran** (Anggota): screenshot JPG/PNG maksimal 2 MB.
+- **Verifikasi pembayaran** (Admin): setujui atau tolak bukti beserta alasan.
+- **Manajemen pengeluaran**: Admin mencatat pengeluaran, Anggota dapat melihatnya.
+- **Riwayat transaksi** dan **laporan keuangan** bulanan dengan cetak dan unduh PDF.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Alur Pembayaran
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Admin membuat tagihan untuk anggota (status: Belum Bayar).
+2. Anggota membayar melalui Midtrans Snap.
+3. Midtrans mengirim notifikasi ke `/api/midtrans/notification` (signature dan nominal divalidasi).
+4. Anggota mengunggah bukti pembayaran (status: Menunggu Verifikasi).
+5. Admin menyetujui, lalu tagihan menjadi Lunas.
 
-## Learning Laravel
+## Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP ^7.3, Laravel 8, Laravel UI
+- MySQL
+- Bootstrap 5, Blade
+- Midtrans (midtrans-php) mode sandbox
+- barryvdh/laravel-dompdf
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalasi
 
-## Laravel Sponsors
+```bash
+git clone https://github.com/USERNAME/kasflow.git
+cd kasflow
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+Atur koneksi database dan kunci Midtrans pada file `.env`:
 
-### Premium Partners
+```env
+DB_DATABASE=kas_db
+DB_USERNAME=root
+DB_PASSWORD=
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[OP.GG](https://op.gg)**
+MIDTRANS_MERCHANT_ID=
+MIDTRANS_CLIENT_KEY=
+MIDTRANS_SERVER_KEY=
+MIDTRANS_SIGNATURE_KEY=
+MIDTRANS_IS_PRODUCTION=false
+```
 
-## Contributing
+Lanjutkan dengan:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan migrate
+php artisan storage:link
+php artisan serve
+```
 
-## Code of Conduct
+Registrasi publik dinonaktifkan, jadi buat akun admin pertama secara manual, misalnya lewat `php artisan tinker` dengan mengisi kolom `role` bernilai `admin`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Dokumentasi
 
-## Security Vulnerabilities
+Laporan lengkap (latar belakang, ERD, struktur tabel, dan tangkapan layar) ada di folder [`docs/`](docs/).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Pengembang
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+[Andika Sabriansyah] - [231011401539] - [07TPLP023]
